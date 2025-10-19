@@ -1,6 +1,8 @@
+// src/components/Nav/TopNavbar.jsx
 import React, { useEffect, useState } from "react";
 import styled from "styled-components";
-import { Link } from "react-scroll";
+import { NavLink, Link } from "react-router-dom";
+
 // Components
 import Sidebar from "../Nav/Sidebar";
 import Backdrop from "../Elements/Backdrop";
@@ -13,70 +15,80 @@ export default function TopNavbar() {
   const [sidebarOpen, toggleSidebar] = useState(false);
 
   useEffect(() => {
-    window.addEventListener("scroll", () => setY(window.scrollY));
-    return () => {
-      window.removeEventListener("scroll", () => setY(window.scrollY));
-    };
-  }, [y]);
+    const onScroll = () => setY(window.scrollY);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
+  const linkStyle = ({ isActive }) => ({
+    padding: "10px 15px",
+    textDecoration: "none",
+    fontWeight: 600,
+    opacity: isActive ? 1 : 0.7,
+  });
 
   return (
     <>
       <Sidebar sidebarOpen={sidebarOpen} toggleSidebar={toggleSidebar} />
       {sidebarOpen && <Backdrop toggleSidebar={toggleSidebar} />}
-      <Wrapper className="flexCenter animate whiteBg" style={y > 100 ? { height: "60px" } : { height: "80px" }}>
+
+      <Wrapper
+        className="flexCenter animate whiteBg"
+        style={y > 100 ? { height: "60px" } : { height: "80px" }}
+      >
         <NavInner className="container flexSpaceCenter">
-          <Link className="pointer flexNullCenter" to="home" smooth={true}>
+          {/* Logo → Home */}
+          <Link className="pointer flexNullCenter" to="/">
             <ImageComponent />
             <h1 style={{ marginLeft: "15px" }} className="font20 extraBold">
-              Heuss Group
+              GHALI Batima
             </h1>
           </Link>
-          <BurderWrapper className="pointer" onClick={() => toggleSidebar(!sidebarOpen)}>
+
+          {/* Mobile burger */}
+          <BurgerButton
+            className="pointer"
+            onClick={() => toggleSidebar(!sidebarOpen)}
+            aria-label="Open menu"
+            aria-expanded={sidebarOpen}
+          >
             <BurgerIcon />
-          </BurderWrapper>
+          </BurgerButton>
+
+          {/* Desktop links */}
           <UlWrapper className="flexNullCenter">
             <li className="semiBold font15 pointer">
-              <Link activeClass="active" style={{ padding: "10px 15px" }} to="home" spy={true} smooth={true} offset={-80}>
+              <NavLink to="/" end style={linkStyle}>
                 Home
-              </Link>
-            </li>
-            <li className="semiBold font15 pointer">
-              <Link activeClass="active" style={{ padding: "10px 15px" }} to="services" spy={true} smooth={true} offset={-80}>
-                Sponsors
-              </Link>
-            </li>
-            <li className="semiBold font15 pointer">
-              <Link activeClass="active" style={{ padding: "10px 15px" }} to="projects" spy={true} smooth={true} offset={-80}>
-                Products
-              </Link>
+              </NavLink>
             </li>
             {/* <li className="semiBold font15 pointer">
-              <Link activeClass="active" style={{ padding: "10px 15px" }} to="blog" spy={true} smooth={true} offset={-80}>
-                Blog
-              </Link>
-            </li>
-            <li className="semiBold font15 pointer">
-              <Link activeClass="active" style={{ padding: "10px 15px" }} to="pricing" spy={true} smooth={true} offset={-80}>
-                Pricing
-              </Link>
+              <NavLink to="/services" style={linkStyle}>
+                Sponsors
+              </NavLink>
             </li> */}
             <li className="semiBold font15 pointer">
-              <Link activeClass="active" style={{ padding: "10px 15px" }} to="contact" spy={true} smooth={true} offset={-80}>
+              <NavLink to="/projects" style={linkStyle}>
+                Products
+              </NavLink>
+            </li>
+            <li className="semiBold font15 pointer">
+              <NavLink to="/contact" style={linkStyle}>
                 Contact
-              </Link>
+              </NavLink>
             </li>
           </UlWrapper>
+
           <UlWrapperRight className="flexNullCenter">
-            {/* <li className="semiBold font15 pointer">
-              <a href="/" style={{ padding: "10px 30px 10px 0" }}>
-                Log in
-              </a>
-            </li> */}
             <li className="semiBold font15 pointer flexCenter">
-              <a href="/" className="radius8 lightBg" style={{ padding: "10px 15px" }}>
+              {/* Send them to contact as “Get Started” */}
+              <NavLink
+                to="/contact"
+                className="radius8 lightBg"
+                style={{ padding: "10px 15px", textDecoration: "none" }}
+              >
                 Get Started
-              </a>
+              </NavLink>
             </li>
           </UlWrapperRight>
         </NavInner>
@@ -95,11 +107,11 @@ const Wrapper = styled.nav`
 const NavInner = styled.div`
   position: relative;
   height: 100%;
-`
-const BurderWrapper = styled.button`
+`;
+const BurgerButton = styled.button`
   outline: none;
-  border: 0px;
-  background-color: transparent;
+  border: 0;
+  background: transparent;
   height: 100%;
   padding: 0 15px;
   display: none;
@@ -118,5 +130,3 @@ const UlWrapperRight = styled.ul`
     display: none;
   }
 `;
-
-
